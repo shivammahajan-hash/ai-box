@@ -15,6 +15,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+import warnings
+warnings.filterwarnings("ignore",category=DeprecationWarning)
 import httpx
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
