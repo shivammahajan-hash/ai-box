@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
-
+#shivam
 PackagingType = Literal["jar", "bottle", "cap", "container", "cosmetic_jar"]
 MaterialType = Literal["pp", "pet", "hdpe", "glass", "other"]
 
@@ -88,6 +88,20 @@ class ImageResponse(BaseModel):
     image_id: str
     image_url_or_base64: str
     version: int
+
+
+class JobStartResponse(BaseModel):
+    job_id: str
+    status: str
+    message: str
+
+
+class JobStatusResponse(BaseModel):
+    job_id: str
+    status: str
+    message: str | None = None
+    result: dict[str, Any] | None = None
+    error: str | None = None
 
 
 class SessionResponse(BaseModel):
