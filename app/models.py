@@ -117,6 +117,15 @@ class AssetIndexResponse(BaseModel):
     total_assets: int
 
 
+class AssetDeleteRequest(BaseModel):
+    asset_rel_path: str = Field(min_length=1, max_length=500)
+
+
+class AssetDeleteResponse(BaseModel):
+    success: bool
+    message: str
+
+
 class EditRecommendationsResponse(BaseModel):
     count: int
     recommendations: list[str] = Field(default_factory=list)

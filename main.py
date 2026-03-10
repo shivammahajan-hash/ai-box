@@ -30,6 +30,8 @@ from app.asset_search import AssetCatalog
 from app.config import load_settings
 from app.models import (
     AssetCatalogResponse,
+    AssetDeleteRequest,
+    AssetDeleteResponse,
     AssetIndexRequest,
     AssetIndexResponse,
     BaselineAdoptRequest,
@@ -765,6 +767,17 @@ async def asset_catalog_list(request: Request) -> AssetCatalogResponse:
     limiter.check(request, "assets-catalog")
     items = asset_catalog.list_catalog(limit=300)
     return AssetCatalogResponse(total=len(items), items=items)
+
+
+@app.post("/api/assets/delete", response_model=AssetDeleteResponse)
+async def delete_asset(payload: AssetDeleteRequest, request: Request) -> AssetDeleteResponse:
+    limiter.check(request, "assets-delete")
+    success = asset_catalog.delete_asset(payload.asset_rel_path)
+    if success:
+        message = f"Asset '{payload.asset_rel_path}' deleted successfully."
+    else:
+        message = f"Asset '{payload.asset_rel_path}' not found or could not be deleted."
+    return AssetDeleteResponse(success=success, message=message)
 
 
 @app.get("/api/recommendations/{session_id}", response_model=EditRecommendationsResponse)
