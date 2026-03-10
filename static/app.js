@@ -732,17 +732,43 @@ function renderAssetCatalog(items) {
     const updatedVal = cleanValue(item.updated_at);
 
     card.innerHTML = `
-      <strong>${idx + 1}</strong>
-      <img class="candidate-thumb" src="${previewSrc}" alt="Asset preview" />
-      <div class="list-meta">Type: ${typeVal}</div>
-      <div class="list-meta">Material: ${materialVal}</div>
-      <div class="list-meta">Closure: ${closureVal}</div>
-      <div class="list-meta">Style: ${styleVal}</div>
-      <div class="list-meta">Size/Volume: ${sizeVal}</div>
-      <div class="list-meta">Updated: ${updatedVal}</div>
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%;">
+        <div style="flex: 1;">
+          <strong>${idx + 1}</strong>
+          <img class="candidate-thumb" src="${previewSrc}" alt="Asset preview" />
+          <div class="list-meta">Type: ${typeVal}</div>
+          <div class="list-meta">Material: ${materialVal}</div>
+          <div class="list-meta">Closure: ${closureVal}</div>
+          <div class="list-meta">Style: ${styleVal}</div>
+          <div class="list-meta">Size/Volume: ${sizeVal}</div>
+          <div class="list-meta">Updated: ${updatedVal}</div>
+        </div>
+        <button type="button" class="btn tiny secondary delete-asset-btn" title="Delete this asset" style="padding: 4px 8px; font-size: 12px; height: fit-content;">✕</button>
+      </div>
     `;
+    
+    const deleteBtn = card.querySelector(".delete-asset-btn");
+    deleteBtn.addEventListener("click", async () => {
+      if (confirm(`Delete asset: ${item.asset_rel_path}?\n\nThis cannot be undone.`)) {
+        await deleteAsset(item.asset_rel_path);
+      }
+    });
+    
     el.assetCatalogList.appendChild(card);
   });
+}
+
+async function deleteAsset(assetRelPath) {
+  try {
+    setOperationLoading(true, "Deleting asset...");
+    const res = await apiPost("/api/assets/delete", { asset_rel_path: assetRelPath });
+    addMessage("system", `${res.message}`);
+    await refreshAssetCatalog();
+  } catch (err) {
+    addMessage("system", `Delete failed: ${err.message}`);
+  } finally {
+    setOperationLoading(false);
+  }
 }
 
 
