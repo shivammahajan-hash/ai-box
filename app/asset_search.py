@@ -239,6 +239,22 @@ class AssetCatalog:
         matches = self.find_matches(spec=spec, min_score=2, limit=1)
         return matches[0] if matches else None
 
+    def delete_asset(self, asset_rel_path: str) -> bool:
+        # Resolve the full path
+        asset_path = self.assets_dir / asset_rel_path
+        if not asset_path.is_file():
+            return False
+        
+        # Delete the file
+        asset_path.unlink()
+        
+        # Remove from database
+        with self._conn() as conn:
+            conn.execute("DELETE FROM asset_metadata WHERE asset_path = ?", (str(asset_path),))
+            conn.commit()
+        
+        return True
+
     def _relative_asset_path(self, raw_path: str) -> str:
         p = Path(raw_path).resolve()
         try:
